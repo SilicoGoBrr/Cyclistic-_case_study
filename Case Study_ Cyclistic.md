@@ -37,7 +37,7 @@ The data available consists of:
 4\. start_station_name and end_station_name: Address for the starting and ending station. Locations with inconsistent formatting.
 5\. start_station_id and end_station_id: Unique identifier for stations as a 12 character long code with two letters and 10 numbers.
 6\. Longitude and latitude: geographic coordinates in float format.
-7\. member: membership status of the user.
+7\. member_casual: membership status of the user.
 Questions that arise from this observadtions are:
 1\. Do casual users have the same unlimited access to electric bikes as memebership users? Can they use it equally?
 2\. Do electric bikes have a different subscription cost compared to classic bikes?
@@ -59,35 +59,106 @@ The tools used throughout the process are: SQLite, Excel, Tableau, Google Docs.
 As data is downloaded, a dating mistake is noticed in one of the files. The source indicates the file corresponds to January 2026, but the name of the file corresponds to 2025 Since the contents of the file do correspond to January 2026, the name of the file is corrected to work orderly with it.  
 202501-divvy-tripdata… → 202601-divvy-tripdata…
 
-Since the files are separated by month a merged file was created using SQLite. The resulting file takes the name of the starting file to keep track of the starting point (new file: “202510_divvy_tripdata.csv”). Resulting file after merging accounts for all rows in all previous files.
+Since the files are separated by month a merged file was created using SQLite. The resulting file takes the name of the starting file to keep track of the starting point (new file: “202510-divvy-tripdata.csv”). Resulting file after merging accounts for all rows in all previous files.
 
 No other modification was done to the resulting data.
 
 #
 
 # **Analysis**
+
 I started by getting an overview of the overall use patterns of all users. This exploration was made in SQLite.
-`SELECT 
-  COUNT(member)
-FROM 202510_divvy_tripdata
-GROUP BY member
-`
 From the total rides in the DB (6,089,380 rides) casual rides account for 2,189,024 rides compared to 3,982,761 member rides.
-
-Over 64% of the rides are from members, accounting for almost 4 million rides.
-
-![][image1]![][image2]
-
-Casual riders, with classic bikes tend to make the longest trips in average.  
+Over 64% of the rides are from members, accounting for almost 4 million rides. Casual riders, with classic bikes tend to make the longest trips in average.  
 Members use the electrical bikes a lot more often than the classic ones, but daily pass users make great use of electrical bikes too.
 
-![][image3]  
-![][image4]  
-Using latitude and longitude records and algebraic formulation, an approximation of the traveled distance was estimated.  This estimation shows that there is no difference in average travelled distance between casual and membership users. Even though there iis no difference in distances travelled by commuters, but casual users use the bikes for longer periods of time in average.
+```sql
+SELECT
+	member_casual,
+	COUNT(ride_id)  AS number_of_trips
+FROM
+  "202510-divvy-tripdata"
+GROUP BY member_casual
+```
 
-![][image5]  
+<img width="431" height="265" alt="Imagen1" src="https://github.com/user-attachments/assets/61bf9b0d-efd6-405a-a42b-944e974cdcf1" />
+
+```sql
+SELECT 
+	member_casual,
+	rideable_type,
+	COUNT(ride_id)  AS number_of_trips
+FROM
+  "202510-divvy-tripdata"
+GROUP BY member_casual,  rideable_type
+```
+
+<img width="467" height="290" alt="Imagen2" src="https://github.com/user-attachments/assets/8ae8da05-2db5-47f9-8db0-cb5fdd57ef7e" />
+
+Given that the date format is consistent, I used unixepoch() to transform it in seconds, which allows for easy algebraic calculation of time without issues. This showed that casual users make longer trips, indicating leisure use.
+
+```sql
+SELECT 
+    member_casual,
+    rideable_type,
+    ROUND(AVG(unixepoch(ended_at) - unixepoch(started_at)) / 60.0, 2) AS average_duration
+FROM "202510-divvy-tripdata"
+WHERE member_casual = 'member'
+GROUP BY rideable_type, member_casual;
+```
+
+<img width="468" height="275" alt="Imagen3" src="https://github.com/user-attachments/assets/de8dff46-b31a-42ad-8799-2078ca9c0c35" />
+
+This raised some questions like:
+When do classic users make use of the bikes?
+What distance do they travel?
+To answer this questions I used latitude and longitude records and algebraic formulation to get an approximation of the traveled distance. For urban rides in a single city, a safe approximation can be made to reduce computational costs in comparison to full spherical formulations (Snyder, 1987)  This estimation shows that casual users do not travel further than members. This also point to leisure in the use of the service.
+
+```sql
+SELECT 
+    member_casual,
+	rideable_type,
+    ROUND(
+        6371.0 * SQRT(
+            POW(RADIANS(end_lat - start_lat), 2) + 
+            POW(RADIANS(end_lng - start_lng) * COS(RADIANS((start_lat + end_lat) / 2.0)), 2)
+        ), 
+        3
+    ) AS distance_km
+FROM "202510-divvy-tripdata"
+WHERE end_lat IS NOT NULL 
+  AND end_lng IS NOT NULL
+ GROUP BY member_casual, rideable_type;
+```
+
+<img width="449" height="455" alt="Imagen4" src="https://github.com/user-attachments/assets/2147af4b-a4b7-4843-8048-4a9834f4689e" />
+
+To take into  account temporal  patterns I analyzed monthly, weekly and daily use of the service.
+
 Monthly, there is a clear increase in bike usage during warmer months. In that period, membership users make use of both electrical and classic bikes.
 
+```sql
+WITH days_by_month AS (
+    SELECT 
+        strftime('%Y-%m', started_at) AS month_period,
+        COUNT(DISTINCT DATE(started_at)) AS total_days_month
+    FROM "202510-divvy-tripdata"
+    GROUP BY periodo_mes
+)
+SELECT 
+    strftime('%Y-%m', t.started_at) AS month,
+    CAST(strftime('%H', t.started_at) AS INTEGER) AS time,
+    t.member_casual,
+    t.rideable_type,
+    ROUND(COUNT(*) * 1.0 / d.total_dias_mes, 2) AS avg_trips_per_day
+FROM "202510-divvy-tripdata" AS t
+JOIN dias_por_mes AS d 
+  ON strftime('%Y-%m', t.started_at) = d.periodo_mes
+GROUP BY month, time, t.member_casual, t.rideable_type
+ORDER BY monthy, time, t.member_casual, t.rideable_type;
+```
+
+<img width="602" height="372" alt="Imagen5" src="https://github.com/user-attachments/assets/9c91f385-65cb-4777-bf54-daab77fa7764" />
 Yearly, a similar pattern is visible for all types of memberships and bike types, with a pronounced upwards shape towards june through October, during hotter months, and diminishing up to 75% in the colder months.
 
 Weekly, users have a defined pattern for both rideable and subscription type:  
