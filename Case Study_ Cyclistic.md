@@ -6,7 +6,7 @@ In this analysis I will help "Cyclistic", a bike rental service, to make better 
 
 # **Business question**
 
-How do annual membership and casual riders use the bikes differently?
+How do annual membership and casual riders use the bikes differently? How can the company convince more customers to buy a subscription plan.
 
 # 
 
@@ -29,14 +29,26 @@ The marketing team is our main group of stakeholders, with Moreno as their direc
 Latest 12 months of available data (Nov 4th 2025, 02:54:12 pm \- Oct 5th 2026, 04:07:52 pm) were downloaded to make this analysis. The .csv files is available upon request or at: [https\://divvy-tripdata.s3.amazonaws.com/index.html](https://divvy-tripdata.s3.amazonaws.com/index.html)  
 The mentioned data is available under the following license: [https\://divvybikes.com/data-license-agreement](https://divvybikes.com/data-license-agreement)
 
-Data formatting is consistent, current, reliable and original. Concerns about the comprehensiveness of the data arise, as information about which services consumers can access based on their membership status are not clear, and lots of NULL values are observed..
+Data formatting is consistent, current, reliable and original. Concerns about the comprehensiveness of the data arise, as information about which services consumers can access based on their membership status are not clear, and lots of NULL values are observed.
+The data available consists of:
+1\. ride_id: Unique identifier for a single ride instance (16 character permutation of letters and numbers)
+2\. rideable_type: Kind of bike used in the ride (classic_bike or electric_bike only)
+3\. started_at and ended_at: Date and time information about the starting and finishing time of the ride in the following format: "2025-01-13 12:02:44"
+4\. start_station_name and end_station_name: Address for the starting and ending station. Locations with inconsistent formatting.
+5\. start_station_id and end_station_id: Unique identifier for stations as a 12 character long code with two letters and 10 numbers.
+6\. Longitude and latitude: geographic coordinates in float format.
+7\. member: membership status of the user.
+Questions that arise from this observadtions are:
+1\. Do casual users have the same unlimited access to electric bikes as memebership users? Can they use it equally?
+2\. Do electric bikes have a different subscription cost compared to classic bikes?
+3\. Are there no user identifiers? They could be useful to target the marketing.
 
 # **Preparation**
 
-The data consists of a great number of registers (over 6 million when added), so SQL was used to perform queries and analyze the data.
+The data consists of a great number of registers (over 6 million when added), so SQL was used to perform queries and analyze the data locally (SQLite).
 
-Lots of information could be missing from starting/ending stations including both directions and/or ID. For some analysis, while the start and ending times were present they were considered for the analysis. Also, while latitude and longitude data was available they were considered for the analysis.  
-No row containing full NULL values were found
+Lots of information was missing from starting/ending stations including both directions and/or ID. For some analysis, if the start and ending times were present and the latitude and longitude were present, they were considered for the analysis.
+No row containing full NULL values were found.
 
 The tools used throughout the process are: SQLite, Excel, Tableau, Google Docs.
 
@@ -44,15 +56,22 @@ The tools used throughout the process are: SQLite, Excel, Tableau, Google Docs.
 
 # **Modifications to the data**
 
-As data is downloaded, a dating mistake is noticed in one of the files. The source indicates the file corresponds to January 2026, but the name of the file corresponds to 2025\. Since the contents of the   
-file do correspond to January 2026, the name of the file is corrected to work orderly with it.  
+As data is downloaded, a dating mistake is noticed in one of the files. The source indicates the file corresponds to January 2026, but the name of the file corresponds to 2025 Since the contents of the file do correspond to January 2026, the name of the file is corrected to work orderly with it.  
 202501-divvy-tripdata… → 202601-divvy-tripdata…
 
-Since the files are separated by month a merged file was created using SQLite (new file: “merge.csv”).
+Since the files are separated by month a merged file was created using SQLite. The resulting file takes the name of the starting file to keep track of the starting point (new file: “202510_divvy_tripdata.csv”). Resulting file after merging accounts for all rows in all previous files.
+
+No other modification was done to the resulting data.
+
+#
 
 # **Analysis**
-
-Exploration was initiated using SQLite.  
+I started by getting an overview of the overall use patterns of all users. This exploration was made in SQLite.
+`SELECT 
+  COUNT(member)
+FROM 202510_divvy_tripdata
+GROUP BY member
+`
 From the total rides in the DB (6,089,380 rides) casual rides account for 2,189,024 rides compared to 3,982,761 member rides.
 
 Over 64% of the rides are from members, accounting for almost 4 million rides.
