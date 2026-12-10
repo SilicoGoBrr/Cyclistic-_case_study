@@ -3,4 +3,4 @@ This is a case study for a public bike rental company called "Cyclistic". The ob
 
 This is a capstone project for a Data Analysis course.
 
-All information about the data and its processing is available in the main project file (Project_cyclistic)
+The analysis, including figures and links to interactive Tableau Public visualizations is inside  the "Case Study_ Cyclistic.md" file.
