@@ -6,7 +6,7 @@ In this analysis I will help "Cyclistic", a bike rental service, to make better 
 
 # **Business question**
 
-How do annual membership and casual riders use the bikes differently? How can the company convince more customers to buy a subscription plan.
+How do annual membership and casual riders use the bikes differently? How can the company convince more customers to buy a subscription plan?
 
 # 
 
