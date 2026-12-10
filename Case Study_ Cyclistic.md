@@ -175,8 +175,7 @@ The observed peaks remain for almost every combination of users, with exception 
 Weekly patterns of use show two clear use cases: one corresponding to workdays and worktimes and another one for weekends, with a broad range of moderate activity  
 ![][image9]
 
-Finally, the analysis of seasonal use showed no clear changes in patterns of use. This analysis only showed a steady and balanced decline in use of bikes during colder months of the year. Visualization of this data can be viewed interactively in the following Tableau Workbook: https://public.tableau.com/views/Cyclist-CaseStudy/Sheet2?:language=en-US&:sid=&:redirect=auth&:display_count=n&:origin=viz_share_link
-
+Finally, the analysis of seasonal use showed no clear changes in patterns of use. This analysis only showed a steady and balanced decline in use of bikes during colder months of the year. Visualization of this data can be viewed interactively in the following Tableau Workbook: https://public.tableau.com/views/Cyclist-CaseStudy/Dashboard1?:language=en-US&:sid=&:redirect=auth&:display_count=n&:origin=viz_share_link
 
 # **Key findings and insights**
 
