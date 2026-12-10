@@ -159,6 +159,7 @@ ORDER BY monthy, time, t.member_casual, t.rideable_type;
 ```
 
 <img width="602" height="372" alt="Imagen5" src="https://github.com/user-attachments/assets/9c91f385-65cb-4777-bf54-daab77fa7764" />
+
 Yearly, a similar pattern is visible for all types of memberships and bike types, with a pronounced upwards shape towards june through October, during hotter months, and diminishing up to 75% in the colder months.
 
 Weekly, users have a defined pattern for both rideable and subscription type:  
